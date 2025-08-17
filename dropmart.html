@@ -1,0 +1,555 @@
+<!-- Save as index.html -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Dropmart Shopping Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gold:#d4af37; --gold-dark:#b8860b; --black:#0b0b0c;
+    --panel: rgba(255,255,255,0.04); --muted:#cfcfcf; --max-width:1100px; --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;color:#fff;background:linear-gradient(180deg,#050505,#0d0d0d);-webkit-font-smoothing:antialiased}
+  .container{max-width:var(--max-width);margin:10px auto;padding:12px;position:relative;z-index:2}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;background:linear-gradient(90deg,var(--gold),var(--gold-dark));border-radius:12px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand img{height:40px;width:auto;border-radius:8px;object-fit:contain}
+  .title{font-weight:800;color:var(--black);font-size:18px}
+  .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .search{display:flex;align-items:center;background:#fff;border-radius:999px;padding:6px 8px;gap:8px}
+  .search input{border:0;outline:0;background:transparent;padding:6px 8px;width:220px;font-weight:600}
+  select, .range{background:transparent;border:1px solid rgba(255,255,255,0.08);color:#fff;border-radius:999px;padding:8px 10px}
+  .carousel-wrap{margin-top:12px;overflow:hidden;border-radius:12px;padding:12px;border:1px solid rgba(255,255,255,0.03)}
+  .carousel{display:flex;gap:12px;align-items:center;animation: r2l 28s linear infinite}
+  .carousel .item{min-width:160px;background:var(--panel);padding:8px;border-radius:10px;display:flex;flex-direction:column;gap:8px;align-items:center;border:1px solid rgba(255,255,255,0.03)}
+  .carousel .item img{width:140px;height:120px;object-fit:cover;border-radius:8px}
+  @keyframes r2l{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+  .chip{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px 12px;border-radius:999px;color:var(--muted);font-weight:700;cursor:pointer}
+  .chip.active{background:var(--gold);color:#000;border-color:var(--gold)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:6px}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:12px;border-radius:12px;display:flex;flex-direction:column;gap:8px;border:1px solid rgba(255,255,255,0.03)}
+  .imgbox{height:180px;background:#0b0b0b;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .imgbox img{max-width:100%;max-height:100%;object-fit:contain}
+  .p-title{color:var(--gold);font-weight:800;font-size:15px}
+  .p-cat{color:var(--muted);font-size:13px}
+  .p-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .price{font-weight:900;color:var(--gold);font-size:15px}
+  .btn{background:var(--gold);color:#000;border:0;padding:8px;border-radius:8px;font-weight:900;cursor:pointer}
+  .btn.secondary{background:transparent;border:1px solid var(--gold);color:var(--gold)}
+  .backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:flex-end;justify-content:center;z-index:999}
+  .drawer{background:linear-gradient(180deg,#0d0d0d,#0b0b0b);width:100%;max-width:var(--max-width);border-radius:12px 12px 0 0;padding:12px}
+  .small{font-size:13px;color:var(--muted)}
+  .bottom{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(90deg,var(--gold),var(--gold-dark));display:flex;justify-content:space-around;padding:8px 6px;z-index:998;border-top-left-radius:8px;border-top-right-radius:8px}
+  .nav-item{background:transparent;border:0;color:#000;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+  #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:rgba(0,0,0,0.85);padding:8px 12px;border-radius:8px;color:#fff;z-index:1200;opacity:0;transition:opacity .2s}
+  @media(max-width:520px){ .search input{width:140px} .imgbox{height:140px} .carousel .item img{width:120px;height:100px} }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <img src="logo.png" alt="Dropmart Logo" onerror="this.style.display='none'">
+        <div>
+          <div class="title">Dropmart</div>
+          <div class="small" style="color:#0b0b0c">Online Shopping Platform</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="search" role="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" style="opacity:.8"><path fill="#000" d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79L20 21.5 21.5 20l-6-6z"/></svg>
+          <input id="q" placeholder="Search products..." />
+        </div>
+        <select id="sortSel" title="Sort">
+          <option value="reco">Recommended</option>
+          <option value="plh">Price: Low to High</option>
+          <option value="phl">Price: High to Low</option>
+          <option value="az">A to Z</option>
+        </select>
+        <button class="btn secondary" id="authBtn" onclick="openPanel('account')">Login / Signup</button>
+        <button class="btn" id="openCartBtn" title="Cart"><span id="cartCount">0</span></button>
+      </div>
+    </header>
+
+    <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+      <input type="range" id="priceRange" min="0" max="10000" value="10000" style="flex:1" />
+      <div class="small" id="prLabel">Max ₹10000</div>
+    </div>
+
+    <div class="carousel-wrap" style="margin-top:12px"><div class="carousel" id="carousel"></div></div>
+
+    <div class="filters" id="filters"></div>
+
+    <section class="grid" id="grid"></section>
+
+    <footer style="margin-top:16px;color:var(--muted);text-align:center;padding-bottom:56px">
+      &copy; <span id="yr"></span> Dropmart shopping mart
+    </footer>
+  </div>
+
+  <div class="backdrop" id="backdrop" aria-hidden="true"><div class="drawer" id="drawer"></div></div>
+  <div id="toast"></div>
+
+  <div class="bottom">
+    <button class="nav-item" onclick="goHome()">🏠<span style="font-size:11px">Home</span></button>
+    <button class="nav-item" onclick="openPanel('offers')">😊<span style="font-size:11px">Offers</span></button>
+    <button class="nav-item" onclick="openPanel('discounts')">😲<span style="font-size:11px">Discounts</span></button>
+    <button class="nav-item" onclick="openPanel('orders')">📦<span style="font-size:11px">Orders</span></button>
+    <button class="nav-item" onclick="openPanel('analytics')">📈<span style="font-size:11px">Analytics</span></button>
+    <button class="nav-item" onclick="openPanel('account')">👤<span style="font-size:11px">My Account</span></button>
+</div>
+
+  <!-- Firebase SDK (compat for easier inline) -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+  <script>
+  // ----------------- CONFIG: Replace with your Firebase config -----------------
+  const firebaseConfig = {
+    apiKey: "REPLACE_API_KEY",
+    authDomain: "REPLACE_AUTH_DOMAIN",
+    projectId: "REPLACE_PROJECT_ID",
+    storageBucket: "REPLACE_STORAGE_BUCKET",
+    messagingSenderId: "REPLACE_MSG_SENDER",
+    appId: "REPLACE_APP_ID"
+  };
+  // ---------------------------------------------------------------------------
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  // Basic app state
+  const API_PRODUCTS_FALLBACK = []; // we will load products from Firestore
+  const carouselEl = document.getElementById('carousel');
+  const gridEl = document.getElementById('grid');
+  const filtersEl = document.getElementById('filters');
+  const searchInput = document.getElementById('q');
+  const sortSel = document.getElementById('sortSel');
+  const priceRange = document.getElementById('priceRange');
+  const prLabel = document.getElementById('prLabel');
+  const backdrop = document.getElementById('backdrop');
+  const drawer = document.getElementById('drawer');
+  const toast = document.getElementById('toast');
+  const cartCountEl = document.getElementById('cartCount');
+  const yr = document.getElementById('yr'); yr.textContent = new Date().getFullYear();
+
+  let products = [];
+  let state = { query:'', filter:'all', cart:[], maxPrice:10000, sort:'reco' };
+  let currentUser = null;
+
+  // Toast
+  function showToast(msg){ toast.textContent = msg; toast.style.opacity = 1; setTimeout(()=>toast.style.opacity=0,1600); }
+
+  // Auth state listener
+  auth.onAuthStateChanged(user=>{
+    currentUser = user;
+    if(user){
+      // sync local cart to Firestore
+      syncLocalCartToFirestore();
+      document.getElementById('authBtn').textContent = 'Account';
+    } else {
+      document.getElementById('authBtn').textContent = 'Login / Signup';
+    }
+  });
+
+  // Load products from Firestore collection `products`
+  async function loadProductsFromFirestore(){
+    showSkeleton();
+    try{
+      const snap = await db.collection('products').orderBy('title').get();
+      if(snap.empty){
+        // no products in Firestore: fallback sample
+        products = [
+          {id:101,title:'Luxury Gold Watch',category:'watches',price:4999,img:'https://via.placeholder.com/420x300?text=Gold+Watch',desc:'Premium handcrafted look.'},
+          {id:102,title:'Smart Bluetooth Earbuds',category:'electronics',price:2999,img:'https://via.placeholder.com/420x300?text=Earbuds',desc:'Clear sound, long battery.'},
+          {id:103,title:'Designer Sunglasses',category:'fashion',price:1999,img:'https://via.placeholder.com/420x300?text=Sunglasses',desc:'UV protection, stylish.'},
+        ];
+        showToast('No products in Firestore  using fallback samples. Add products to Firestore for live store.');
+      } else {
+        products = snap.docs.map(d => {
+          const data = d.data();
+          return { id: d.id, title: data.title||data.name, price: data.price||0, category: (data.category||'other').toLowerCase(), img: data.img||data.image||'', desc: data.desc||data.description||'' };
+        });
+      }
+    }catch(e){
+      console.error('loadProducts err', e);
+      showToast('Failed to load products from Firestore  check your Firebase config/rules.');
+      products = [
+        {id:101,title:'Fallback Watch',category:'watches',price:1999,img:'https://via.placeholder.com/420?text=Watch',desc:'Offline sample.'}
+      ];
+    }
+    initFilters();
+    renderCarousel();
+    renderProducts();
+  }
+
+  // Filters
+  function initFilters(){
+    const cats = ['all', ...new Set(products.map(p=>p.category))];
+    filtersEl.innerHTML = '';
+    cats.forEach(c=>{
+      const b = document.createElement('button');
+      b.className = 'chip' + (c==='all' ? ' active' : '');
+      b.textContent = c==='all' ? 'All' : capitalize(c);
+      b.onclick = () => {
+        document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
+        b.classList.add('active');
+        state.filter = c; renderProducts();
+      };
+      filtersEl.appendChild(b);
+    });
+  }
+
+  // Render carousel
+  function renderCarousel(){
+    carouselEl.innerHTML = '';
+    const featured = products.slice(0,8);
+    const items = [...featured, ...featured];
+    items.forEach(p=>{
+      const it=document.createElement('div'); it.className='item';
+      it.innerHTML = `<img src="${escapeHtml(p.img||'https://via.placeholder.com/420')}" alt=""><div class="small" style="color:var(--gold);font-weight:800">${escapeHtml(p.title)}</div><div class="small">${inr(p.price)}</div>`;
+      carouselEl.appendChild(it);
+    });
+    const itemWidth = 160+12; const totalWidth = items.length*itemWidth; const speed = 48; const duration = Math.max(12, totalWidth/speed);
+    carouselEl.style.animation = `r2l ${duration}s linear infinite`;
+  }
+
+  // Render grid
+  function renderProducts(){
+    const q = (state.query||'').trim().toLowerCase();
+    const f = state.filter;
+    const maxP = Number(state.maxPrice||10000);
+    let list = products.filter(p=>{
+      const matchQ = !q || p.title.toLowerCase().includes(q) || (p.desc||'').toLowerCase().includes(q);
+      const matchF = f==='all' || p.category===f;
+      const matchPrice = p.price <= maxP;
+      return matchQ && matchF && matchPrice;
+    });
+    list = applySort(list);
+    gridEl.innerHTML = '';
+    if(list.length===0){ gridEl.innerHTML = `<div class="card"><div class="small" style="text-align:center;color:var(--muted)">No products found</div></div>`; return; }
+    list.forEach(p=>{
+      const el = document.createElement('div'); el.className='card';
+      el.innerHTML = `<div class="imgbox"><img src="${escapeHtml(p.img||'https://via.placeholder.com/420')}" alt="${escapeHtml(p.title)}"></div>
+        <div class="p-title">${escapeHtml(p.title)}</div>
+        <div class="p-cat small">${escapeHtml(p.category)}</div>
+        <div class="p-row"><div class="price">${inr(p.price)}</div>
+        <div style="display:flex;gap:8px"><button class="btn secondary" onclick="openProduct('${p.id}')">View</button><button class="btn" onclick="addToCart('${p.id}')">Add</button></div></div>`;
+      gridEl.appendChild(el);
+    });
+  }
+
+  function applySort(list){
+    const v = state.sort || sortSel.value;
+    if(v==='plh') list.sort((a,b)=>a.price-b.price);
+    if(v==='phl') list.sort((a,b)=>b.price-a.price);
+    if(v==='az') list.sort((a,b)=>a.title.localeCompare(b.title));
+    return list;
+  }
+
+  // product detail -> show suggestions
+  function openProduct(id){
+    const p = products.find(x=>String(x.id)===String(id));
+    if(!p) return;
+    pushRecent(p);
+    // suggestions: same category
+    const suggestions = products.filter(x=>x.category===p.category && x.id!==p.id).slice(0,4);
+    let suggHtml = '';
+    if(suggestions.length){
+      suggHtml = '<div style="margin-top:10px;font-weight:800">You may also like</div>';
+      suggestions.forEach(s=>{
+        suggHtml += `<div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+          <img src="${escapeHtml(s.img)}" style="width:56px;height:44px;object-fit:cover;border-radius:6px">
+          <div style="flex:1"><div style="font-weight:700">${escapeHtml(s.title)}</div><div class="small">${inr(s.price)}</div></div>
+          <div><button class="btn" onclick="openProduct('${s.id}')">Open</button></div>
+        </div>`;
+      });
+    }
+    const html = `<div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">
+      <img src="${escapeHtml(p.img)}" style="height:180px;border-radius:10px;object-fit:contain"/>
+      <div style="flex:1;min-width:260px">
+        <div style="font-weight:900;color:var(--gold);font-size:18px">${escapeHtml(p.title)}</div>
+        <div class="small" style="margin:6px 0">${escapeHtml(p.category)}</div>
+        <div style="font-size:20px;font-weight:900;color:var(--gold)">${inr(p.price)}</div>
+        <div style="margin-top:10px" class="small">${escapeHtml(p.desc||'No description yet.')}</div>
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <button class="btn" onclick="addToCart('${p.id}');closeDrawer()">Add to Cart</button>
+          <button class="btn secondary" onclick="closeDrawer()">Close</button>
+        </div>
+        ${suggHtml}
+      </div>
+    </div>`;
+    showDrawer(html);
+  }
+
+  // Recent (local)
+  function pushRecent(p){
+    const key='drop_recent';
+    const list = JSON.parse(localStorage.getItem(key)||'[]');
+    const nx = [p,...list.filter(x=>String(x.id)!==String(p.id))].slice(0,6);
+    localStorage.setItem(key, JSON.stringify(nx));
+  }
+
+  // CART: if logged in -> store under users/{uid}/cart; else local
+  async function addToCart(id){
+    const p = products.find(x=>String(x.id)===String(id)); if(!p) return;
+    if(currentUser){
+      const cartRef = db.collection('users').doc(currentUser.uid).collection('cart');
+      const doc = await cartRef.doc(String(id)).get();
+      if(doc.exists){ await cartRef.doc(String(id)).update({ qty: firebase.firestore.FieldValue.increment(1) }); }
+      else { await cartRef.doc(String(id)).set({ productId: String(id), title:p.title, price:p.price, img:p.img, qty:1 }); }
+      showToast('Added to cart (cloud)');
+      updateCartCountFromFirestore();
+    } else {
+      // local
+      const localKey='drop_cart';
+      const cart = JSON.parse(localStorage.getItem(localKey)||'[]');
+      const ex = cart.find(i=>String(i.id)===String(id));
+      if(ex) ex.qty++; else cart.push({id:String(id),title:p.title,price:p.price,img:p.img,qty:1});
+      localStorage.setItem(localKey, JSON.stringify(cart));
+      showToast('Added to cart (local)');
+      updateCartBadgeLocal();
+    }
+  }
+
+  // Sync local cart to Firestore on login
+  async function syncLocalCartToFirestore(){
+    try{
+      const localKey='drop_cart';
+      const cart = JSON.parse(localStorage.getItem(localKey)||'[]');
+      if(!cart.length) { updateCartCountFromFirestore(); return; }
+      const cartRef = db.collection('users').doc(currentUser.uid).collection('cart');
+      for(const it of cart){
+        const docId = String(it.id);
+        const doc = await cartRef.doc(docId).get();
+        if(doc.exists){
+          await cartRef.doc(docId).update({ qty: firebase.firestore.FieldValue.increment(it.qty) });
+        } else {
+          await cartRef.doc(docId).set({ productId: docId, title: it.title, price: it.price, img: it.img, qty: it.qty });
+        }
+      }
+      localStorage.removeItem(localKey);
+      updateCartCountFromFirestore();
+      showToast('Local cart synced to cloud');
+    }catch(e){ console.error('sync cart err', e); }
+  }
+
+  // Update cart count for logged in user
+  async function updateCartCountFromFirestore(){
+    if(!currentUser) { updateCartBadgeLocal(); return; }
+    const cartRef = db.collection('users').doc(currentUser.uid).collection('cart');
+    const snap = await cartRef.get();
+    const total = snap.docs.reduce((s,d)=>s + (d.data().qty||0), 0);
+    cartCountEl.textContent = total;
+  }
+
+  // local cart count
+  function updateCartBadgeLocal(){
+    const cart = JSON.parse(localStorage.getItem('drop_cart')||localStorage.getItem('Drop_cart')||'[]');
+    const total = cart.reduce((s,i)=>s+i.qty,0);
+    cartCountEl.textContent = total;
+  }
+
+  // render cart (cloud if logged in)
+  async function renderCart(){
+    if(currentUser){
+      const cartRef = db.collection('users').doc(currentUser.uid).collection('cart');
+      const snap = await cartRef.get();
+      if(snap.empty){ showDrawer('<div style="text-align:center;padding:20px;color:var(--muted)">Cart is empty</div>'); return; }
+      const items = snap.docs.map(d=>({ id:d.id, ...d.data() }));
+      let total = 0; let html = '<div style="font-weight:900;margin-bottom:10px">Your Cart</div>';
+      items.forEach(i=>{
+        total += (i.price||0) * (i.qty||1);
+        html += `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div style="flex:1"><div style="font-weight:800">${escapeHtml(i.title)}</div><div class="small">Qty: ${i.qty} • ${inr(i.price)}</div></div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn secondary" onclick="updateQtyFirestore('${i.id}', -1)">–</button>
+            <div style="min-width:28px;text-align:center">${i.qty}</div>
+            <button class="btn" onclick="updateQtyFirestore('${i.id}', 1)">+</button>
+          </div>
+          <div style="min-width:90px;text-align:right">${inr((i.price||0)*i.qty)}</div>
+        </div>`;
+      });
+      html += `<div style="font-weight:900;color:var(--gold);margin-top:4px">Total: ${inr(total)}</div>`;
+      html += `<div style="margin-top:12px;display:flex;gap:8px"><button class="btn" onclick="checkout()">Checkout</button><button class="btn secondary" onclick="closeDrawer()">Close</button></div>`;
+      showDrawer(html);
+    } else {
+      const cart = JSON.parse(localStorage.getItem('drop_cart')||localStorage.getItem('Drop_cart')||'[]');
+      if(cart.length===0){ showDrawer('<div style="text-align:center;padding:20px;color:var(--muted)">Cart is empty</div>'); return; }
+      let total=0; let html = '<div style="font-weight:900;margin-bottom:10px">Your Cart</div>';
+      cart.forEach(i=>{ total += i.price*i.qty; html += `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div style="flex:1"><div style="font-weight:800">${escapeHtml(i.title)}</div><div class="small">Qty: ${i.qty} • ${inr(i.price)}</div></div><div style="display:flex;gap:8px;align-items:center"><button class="btn secondary" onclick="changeQtyLocal('${i.id}',-1)">–</button><div style="min-width:28px;text-align:center">${i.qty}</div><button class="btn" onclick="changeQtyLocal('${i.id}',1)">+</button></div><div style="min-width:90px;text-align:right">${inr(i.price*i.qty)}</div></div>`});
+      html += `<div style="font-weight:900;color:var(--gold);margin-top:4px">Total: ${inr(total)}</div>`;
+      html += `<div style="margin-top:12px;display:flex;gap:8px"><button class="btn" onclick="checkout()">Checkout</button><button class="btn secondary" onclick="closeDrawer()">Close</button></div>`;
+      showDrawer(html);
+    }
+  }
+
+  async function updateQtyFirestore(docId, delta){
+    const cartRef = db.collection('users').doc(currentUser.uid).collection('cart');
+    const doc = await cartRef.doc(docId).get();
+    if(!doc.exists) return;
+    const qty = (doc.data().qty||1) + delta;
+    if(qty <= 0) await cartRef.doc(docId).delete();
+    else await cartRef.doc(docId).update({ qty });
+    updateCartCountFromFirestore();
+    renderCart();
+  }
+  function changeQtyLocal(id, delta){
+    const key = 'drop_cart';
+    const cart = JSON.parse(localStorage.getItem(key)||'[]');
+    const it = cart.find(i=>String(i.id)===String(id));
+    if(!it) return;
+    it.qty = Math.max(1, it.qty + delta);
+    localStorage.setItem(key, JSON.stringify(cart));
+    updateCartBadgeLocal(); renderCart();
+  }
+
+  // Checkout -> create order in Firestore or local
+  async function checkout(){
+    // basic shipping/promo demo UI
+    const html = `<div style="font-weight:900;margin-bottom:8px">Checkout</div>
+      <div class="small">Choose payment method</div>
+      <div style="margin-top:8px">
+        <label><input type="radio" name="pay" value="cod" checked> Cash on Delivery</label><br>
+        <label><input type="radio" name="pay" value="upi"> UPI / Card (simulated)</label>
+      </div>
+      <div style="margin-top:8px" class="small">Name</div><input id="co-name" style="width:100%;padding:8px;margin:6px 0;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.08);color:#fff" value="${(currentUser && currentUser.displayName)||''}">
+      <div class="small">Email</div><input id="co-email" style="width:100%;padding:8px;margin:6px 0;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.08);color:#fff" value="${(currentUser && currentUser.email)||''}">
+      <div style="margin-top:12px;display:flex;gap:8px"><button class="btn" onclick="placeOrder()">Place Order</button><button class="btn secondary" onclick="closeDrawer()">Close</button></div>`;
+    showDrawer(html);
+  }
+
+  async function placeOrder(){
+    const name = document.getElementById('co-name').value.trim() || 'Guest';
+    const email = document.getElementById('co-email').value.trim();
+    if(!email){ alert('Email required'); return; }
+    if(currentUser){
+      // read cart from firestore
+      const cartSnap = await db.collection('users').doc(currentUser.uid).collection('cart').get();
+      if(cartSnap.empty){ alert('Cart empty'); return; }
+      const items = cartSnap.docs.map(d=>({ productId:d.id, ...d.data() }));
+      const sub = items.reduce((s,i)=>s + (i.price||0)*(i.qty||1), 0);
+      const order = { created: firebase.firestore.Timestamp.now(), customer:{ uid: currentUser.uid, name, email }, items, sub, status:'Processing' };
+      const res = await db.collection('orders').add(order);
+      // also push into user's orders subcollection
+      await db.collection('users').doc(currentUser.uid).collection('orders').doc(res.id).set(order);
+      // clear cart
+      const batch = db.batch();
+      cartSnap.docs.forEach(d => batch.delete(d.ref));
+      await batch.commit();
+      updateCartCountFromFirestore();
+      showToast('Order placed: ' + res.id);
+      showDrawer(`<div style="font-weight:900;color:var(--gold);margin-bottom:8px">Order placed</div><div class="small">Order id: ${res.id}<br/>Total: ${inr(sub)}</div>`);
+    } else {
+      // local
+      const cart = JSON.parse(localStorage.getItem('drop_cart')||'[]');
+      if(!cart.length){ alert('Cart empty'); return; }
+      const sub = cart.reduce((s,i)=>s + i.price*i.qty, 0);
+      const orders = JSON.parse(localStorage.getItem('drop_orders')||'[]');
+      const id = 'L'+Date.now();
+      orders.unshift({ id, created: new Date().toISOString(), customer:{name,email}, items:cart, sub, status:'Processing' });
+      localStorage.setItem('drop_orders', JSON.stringify(orders));
+      localStorage.removeItem('drop_cart');
+      updateCartBadgeLocal();
+      showToast('Order placed: ' + id);
+      showDrawer(`<div style="font-weight:900;color:var(--gold);margin-bottom:8px">Order placed</div><div class="small">Order id: ${id}<br/>Total: ${inr(sub)}</div>`);
+    }
+  }
+
+  // Orders view
+  async function renderOrders(){
+    if(currentUser){
+      const ordersSnap = await db.collection('users').doc(currentUser.uid).collection('orders').orderBy('created','desc').get();
+      if(ordersSnap.empty){ showDrawer('<div class="small">No orders yet</div>'); return; }
+      let html = '<div style="font-weight:900;margin-bottom:8px">Your Orders</div>';
+      ordersSnap.docs.forEach(d=>{
+        const o = d.data();
+        html += `<div style="border:1px solid rgba(255,255,255,0.04);padding:8px;border-radius:8px;margin-bottom:8px"><div style="font-weight:800">#${d.id}</div><div class="small">Items: ${o.items.length} • Total: ${inr(o.sub)}</div><div class="small">${new Date(o.created.seconds*1000).toLocaleString()}</div><div class="small">Status: <b>${o.status||'Processing'}</b></div></div>`;
+      });
+      showDrawer(html);
+    } else {
+      const orders = JSON.parse(localStorage.getItem('drop_orders')||'[]');
+      if(!orders.length){ showDrawer('<div class="small">No orders yet</div>'); return; }
+      let html = '<div style="font-weight:900;margin-bottom:8px">Your Orders</div>';
+      orders.forEach(o=>{
+        html += `<div style="border:1px solid rgba(255,255,255,0.04);padding:8px;border-radius:8px;margin-bottom:8px"><div style="font-weight:800">#${o.id}</div><div class="small">Items: ${o.items.length} • Total: ${inr(o.sub)}</div><div class="small">${new Date(o.created).toLocaleString()}</div><div class="small">Status: <b>${o.status}</b></div></div>`;
+      });
+      showDrawer(html);
+    }
+  }
+
+  // Account panel (signup/signin)
+  function openPanel(type){
+    if(type==='account'){
+      if(currentUser){
+        const user = currentUser;
+        showDrawer(`<div style="font-weight:900">Hi ${escapeHtml(user.displayName||user.email||'User')}</div>
+          <div class="small">Email: ${escapeHtml(user.email||'—')}</div>
+          <div style="margin-top:8px"><button class="btn" onclick="logout()">Logout</button></div>`);
+      } else {
+        showDrawer(`<div style="font-weight:900">Login / Signup</div>
+          <div class="small">Email</div><input id="ui-email" style="width:100%;padding:8px;margin:6px 0;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.08);color:#fff">
+          <div class="small">Password</div><input id="ui-pass" type="password" style="width:100%;padding:8px;margin:6px 0;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.08);color:#fff">
+          <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" onclick="uiSignUp()">Signup</button><button class="btn secondary" onclick="uiSignIn()">Login</button></div>
+          <div style="margin-top:8px" class="small">Or enable Phone auth in Firebase console to use OTP login.</div>`);
+      }
+    } else if(type==='orders') renderOrders();
+    else if(type==='offers') showDrawer('<div class="small">Offers: Use code <b>DROP10</b> for 10% (demo)</div>');
+    else if(type==='discounts') showDrawer('<div class="small">Discounts admin panel (future)</div>');
+  }
+
+  async function uiSignUp(){
+    const email = document.getElementById('ui-email').value.trim();
+    const pass = document.getElementById('ui-pass').value;
+    if(!email || !pass){ alert('Provide email & password'); return; }
+    try{
+      const cred = await auth.createUserWithEmailAndPassword(email, pass);
+      await cred.user.sendEmailVerification();
+      // create minimal user doc
+      await db.collection('users').doc(cred.user.uid).set({ email: email, created: firebase.firestore.Timestamp.now() }, { merge:true });
+      showToast('Signed up. Verification email sent. Check inbox.');
+      closeDrawer();
+    }catch(e){ console.error(e); alert('Signup failed: ' + (e.message||e)); }
+  }
+  async function uiSignIn(){
+    const email = document.getElementById('ui-email').value.trim();
+    const pass = document.getElementById('ui-pass').value;
+    if(!email || !pass){ alert('Provide email & password'); return; }
+    try{
+      const cred = await auth.signInWithEmailAndPassword(email, pass);
+      if(!cred.user.emailVerified){ alert('Email not verified. Please verify via email link.'); }
+      closeDrawer();
+      showToast('Signed in');
+      updateCartCountFromFirestore();
+    }catch(e){ console.error(e); alert('Login failed: ' + (e.message||e)); }
+  }
+  function logout(){ auth.signOut(); showToast('Logged out'); closeDrawer(); }
+
+  // Drawer helpers
+  function showDrawer(html){ drawer.innerHTML = html + `<div style="margin-top:12px;text-align:right"><button class="btn secondary" onclick="closeDrawer()">Close</button></div>`; backdrop.style.display='flex'; backdrop.setAttribute('aria-hidden','false'); }
+  function closeDrawer(){ backdrop.style.display='none'; backdrop.setAttribute('aria-hidden','true'); drawer.innerHTML=''; }
+
+  // Utility functions
+  function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]); }
+  function inr(n){ return '₹' + Number(n||0).toLocaleString('en-IN'); }
+  function capitalize(s){ return s && s[0].toUpperCase() + s.slice(1); }
+  function showSkeleton(){ gridEl.innerHTML=''; for(let i=0;i<6;i++){ const el=document.createElement('div'); el.className='card'; el.innerHTML=`<div class="imgbox" style="background:#111"></div><div class="p-title" style="height:14px;width:70%;background:rgba(255,255,255,0.04)"></div><div style="height:12px;width:40%;background:rgba(255,255,255,0.03)"></div><div style="height:34px;width:100%;background:rgba(255,255,255,0.03)"></div>`; gridEl.appendChild(el);} }
+
+  // Listeners
+  document.getElementById('openCartBtn').addEventListener('click', ()=> renderCart());
+  searchInput.addEventListener('input', (e)=>{ state.query = e.target.value; renderProducts(); });
+  sortSel.addEventListener('change', (e)=>{ state.sort = e.target.value; renderProducts(); });
+  priceRange.addEventListener('input', (e)=>{ state.maxPrice = e.target.value; prLabel.textContent = 'Max ' + inr(e.target.value); renderProducts(); });
+
+  // init
+  updateCartBadgeLocal();
+  loadProductsFromFirestore();
+
+  </script>
+</body>
+</html>
